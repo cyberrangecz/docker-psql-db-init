@@ -41,17 +41,18 @@ done
 
 echo "Database is available. Starting initialization..."
 
-psql -v ON_ERROR_STOP=1 \
-     -h "$HOST" -p "$PORT" -U "$ADMIN_USER" \
-     -v db_user="$USER" -v db_password="$PASSWORD" <<-EOSQL
-    DO \$\$
-    BEGIN
-       IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = :'db_user') THEN
-          CREATE ROLE :"db_user" WITH LOGIN;
-       END IF;
-    END
-    \$\$;
-    ALTER ROLE :"db_user" WITH PASSWORD :'db_password';
+psql -v ON_ERROR_STOP=1 -h "$HOST" -p "$PORT" -U "$ADMIN_USER" <<-EOSQL
+DO \$\$
+BEGIN
+    IF NOT EXISTS (
+        SELECT FROM pg_catalog.pg_roles
+        WHERE rolname = '$USER'
+    ) THEN
+        CREATE ROLE "$USER" WITH LOGIN;
+    END IF;
+    ALTER ROLE "$USER" WITH PASSWORD '$PASSWORD';
+END
+\$\$;
 EOSQL
 
 echo "User '$USER' created or already exists."
